@@ -52,6 +52,12 @@ Switch to **Hex dump** to inspect the selected tensor's original bytes alongside
 
 ![Hex dump showing tensor-relative offsets, raw bytes, ASCII, and page navigation](screenshots/tensor-scope05.jpg)
 
+### Export a tensor to NumPy
+
+Right-click a tensor in the explorer and choose **Export numbers as NumPy (.npy)...** to save the entire tensor, not just the visible grid page. The export preserves its shape and row-major order; BF16 and float8 values are converted to float32 without losing numeric precision.
+
+![Tensor explorer context menu offering Export numbers as NumPy (.npy)](screenshots/tensor-scope06.jpg)
+
 ## Run
 
 Download `TensorScope-win-x64.exe` from [GitHub Releases](https://github.com/glzbcrt/tensor-scope/releases) and launch it on 64-bit Windows. This single-file build includes the .NET runtime; no separate installation is required. Native runtime libraries are extracted to a temporary directory on first launch.
