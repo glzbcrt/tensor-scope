@@ -6,9 +6,57 @@
 
 A native C# / WPF desktop viewer for `.safetensors` models. Windows only; no Python, model framework, or third-party NuGet packages required.
 
-The application opens maximized with a **light appearance** throughout the tensor grid, hex view, JSON inspector, and title bars.
+
+## Features
+
+- **Explore model tensors:** browse a hierarchical tensor tree, filter by name or datatype, and see tensor shapes at a glance.
+- **Inspect numeric values:** navigate paginated tensor grids with full coordinates and file offsets, and copy selected values to the clipboard.
+- **Dissect individual numbers:** examine original bytes, sign/exponent/fraction bits, and step-by-step decoding, including special floating-point values.
+- **View raw bytes:** inspect tensor data as hexadecimal and ASCII, including datatypes without numeric decoding support.
+- **Inspect model metadata:** view, copy, or save the complete embedded JSON header, including tensor descriptors and metadata.
+- **Compare tensor statistics:** sort tensors by name, shape, element count, datatype, or byte size, and see the model's total value count.
+- **Export to NumPy:** save complete tensors as `.npy` files, preserving shapes and converting bfloat16 and float8 values to float32 without losing numeric precision.
+- **Open large models efficiently:** load only the header and requested data pages rather than the entire model; exports stream in bounded-memory chunks and support cancellation.
+- **Keep models local and unchanged:** files are opened read-only and never uploaded, with validation for malformed headers and invalid data ranges.
+- **Start without Python:** use the self-contained Windows executable, open files through drag-and-drop or the command line, or explore a built-in synthetic demo.
+
+## Screenshots
+
+### Tensor explorer and numeric grid
+
+Browse the model hierarchy on the left and inspect the selected tensor on the right. The example shows a BF16 embedding tensor with its shape, element count, byte size, and file offset above the paginated numeric grid. The status bar summarizes the whole model: 311 tensors and 751,632,384 values.
+
+![Tensor explorer and numeric grid showing a BF16 embedding tensor](screenshots/tensor-scope01.jpg)
+
+### Model-wide tensor statistics
+
+Open **Stats** to compare all tensors in a single table, including their full names, shapes, element counts, datatypes, and exact byte sizes. Click a column header to sort ascending or descending and identify the largest tensors or compare layer dimensions.
+
+![Tensor statistics table listing tensor names, shapes, element counts, datatypes, and sizes](screenshots/tensor-scope02.jpg)
+
+### Bit-level number inspection
+
+Right-click a numeric grid cell and choose **Dissect...** to see how its stored bits become a number. This BF16 example decodes `0xBC18` as `-0.00927734375`, with color-coded sign, exponent, and fraction fields and an explanation of the exponent bias.
+
+![Number inspector decoding a BF16 value with color-coded bits and field explanations](screenshots/tensor-scope03.jpg)
+
+### Embedded JSON header
+
+Choose **View JSON** to inspect the file's embedded header, including `__metadata__` and each tensor's datatype, shape, and data offsets. Use **Copy** or **Save JSON...** to reuse the header without modifying the model. The JSON data offsets are relative to the tensor data buffer, not the start of the file.
+
+![JSON header inspector showing model metadata and tensor descriptors with copy and save controls](screenshots/tensor-scope04.jpg)
+
+### Raw hexadecimal data
+
+Switch to **Hex dump** to inspect the selected tensor's original bytes alongside their ASCII representation, with 16 bytes per row and paginated navigation. Row offsets are relative to the selected tensor; hover over an offset to see its absolute file position.
+
+![Hex dump showing tensor-relative offsets, raw bytes, ASCII, and page navigation](screenshots/tensor-scope05.jpg)
 
 ## Run
+
+Download `TensorScope-win-x64.exe` from [GitHub Releases](https://github.com/glzbcrt/tensor-scope/releases) and launch it on 64-bit Windows. This single-file build includes the .NET runtime; no separate installation is required. Native runtime libraries are extracted to a temporary directory on first launch.
+
+### Run from source
 
 Install the **.NET 10 SDK** on Windows, then run:
 
@@ -57,6 +105,19 @@ For a larger build that includes the runtime:
 ```powershell
 dotnet publish src\TensorScope -c Release -r win-x64 --self-contained true -o artifacts\TensorScope-win-x64
 ```
+
+## Automated builds and releases
+
+GitHub Actions runs the regression suite and builds a self-contained, single-file Windows x64 executable on every push and pull request. You can also start a build from the Actions tab. Each successful build provides a `TensorScope-win-x64` workflow artifact.
+
+To publish a GitHub Release, push a version tag:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Tags beginning with `v` trigger a release after the build succeeds, attaching `TensorScope-win-x64.exe` and generating release notes automatically. Branch builds and manually triggered builds do not create releases.
 
 ## Checks
 
