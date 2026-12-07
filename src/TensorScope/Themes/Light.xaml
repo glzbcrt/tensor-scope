@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="RaisedBrush" Color="#EFF3F8"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#D8E0EB"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#17233B"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#52627A"/>
+    <SolidColorBrush x:Key="SubtleBrush" Color="#64748B"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#087F6D"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#E4F6F1"/>
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#087F6D"/>
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SelectionBrush" Color="#CDEEE5"/>
+    <SolidColorBrush x:Key="SelectionTextBrush" Color="#075E51"/>
+    <SolidColorBrush x:Key="TooltipBrush" Color="#F0F4FA"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="BadgeBrush" Color="#E7EDF5"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#F4F7FB"/>
+    <SolidColorBrush x:Key="SplitterBrush" Color="#E7EDF5"/>
+    <SolidColorBrush x:Key="GridBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="GridAlternateBrush" Color="#F5F8FC"/>
+    <SolidColorBrush x:Key="GridLineBrush" Color="#E5EBF3"/>
+    <SolidColorBrush x:Key="GridHeaderBrush" Color="#ECF1F8"/>
+    <SolidColorBrush x:Key="GridHeaderTextBrush" Color="#425572"/>
+    <SolidColorBrush x:Key="GridHeaderBorderBrush" Color="#D8E0EB"/>
+    <SolidColorBrush x:Key="NumericBrush" Color="#076E5C"/>
+    <SolidColorBrush x:Key="BlueBrush" Color="#2462BC"/>
+    <SolidColorBrush x:Key="PurpleBrush" Color="#7043BA"/>
+    <SolidColorBrush x:Key="GoldBrush" Color="#91620A"/>
+    <SolidColorBrush x:Key="PinkBrush" Color="#B32C79"/>
+    <SolidColorBrush x:Key="JsonBrush" Color="#255B92"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#FFF0F2"/>
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="#A62946"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#BCC9DC"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#8C9FB9"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#CDEEE5"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#075E51"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#E1F0EC"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#075E51"/>
+</ResourceDictionary>
