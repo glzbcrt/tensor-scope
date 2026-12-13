@@ -181,6 +181,7 @@ internal static class Program
 
             NumpyChecks.Run(Run, DirectoryPath, args.SkipWhile(a => a != "--npy-fixtures").Skip(1).FirstOrDefault());
             DissectionChecks.Run(Run);
+            ComparisonChecks.Run(Run);
 
             if (args.Contains("--ui"))
                 Run("WPF file, tree, matrix paging, hex, search, JSON, and recovery flows", () =>

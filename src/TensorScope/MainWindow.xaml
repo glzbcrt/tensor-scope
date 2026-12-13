@@ -64,6 +64,9 @@
                             <TextBlock Text="Try a demo"/>
                         </StackPanel>
                     </Button>
+                    <Button x:Name="CompareButton" Click="Compare_Click" IsEnabled="False" Margin="0,0,10,0"
+                            Content="Compare" ToolTip="Select two tensors from this model and compare their datatype, shape, and elements"
+                            AutomationProperties.Name="Compare tensors"/>
                     <Button x:Name="StatsButton" Click="Stats_Click" IsEnabled="False" Margin="0,0,10,0"
                             ToolTip="View and sort statistics for all tensors" AutomationProperties.Name="Tensor statistics">
                         <StackPanel Orientation="Horizontal">

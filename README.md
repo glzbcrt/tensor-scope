@@ -15,6 +15,7 @@ A native C# / WPF desktop viewer for `.safetensors` models. Windows only; no Pyt
 - **View raw bytes:** inspect tensor data as hexadecimal and ASCII, including datatypes without numeric decoding support.
 - **Inspect model metadata:** view, copy, or save the complete embedded JSON header, including tensor descriptors and metadata.
 - **Compare tensor statistics:** sort tensors by name, shape, element count, datatype, or byte size, and see the model's total value count.
+- **Compare two tensors:** check datatype and shape, then compare every numeric element and inspect differing coordinates and values.
 - **Export to NumPy:** save complete tensors as `.npy` files, preserving shapes and converting bfloat16 and float8 values to float32 without losing numeric precision.
 - **Open large models efficiently:** load only the header and requested data pages rather than the entire model; exports stream in bounded-memory chunks and support cancellation.
 - **Keep models local and unchanged:** files are opened read-only and never uploaded, with validation for malformed headers and invalid data ranges.
@@ -58,6 +59,14 @@ Right-click a tensor in the explorer and choose **Export numbers as NumPy (.npy)
 
 ![Tensor explorer context menu offering Export numbers as NumPy (.npy)](screenshots/tensor-scope06.jpg)
 
+### Compare two tensors
+
+Open **Compare**, select the left and right tensors from the current model, and click **Compare**. Datatype and shape are checked first; if both match, every element is compared using exact numeric equality, without tolerance. The large result panel is green when the tensors are equal and red when they differ.
+
+This example compares `model.embed_tokens.weight` with itself: both selections are BF16 with shape `[151936, 1024]`, and all 155,582,464 elements match. The differences table is therefore empty. When elements differ, the result reports the total difference count, and the table lists the first 100 differences with flat indices, coordinates, and both values.
+
+![Tensor comparison showing a green equal result for a BF16 embedding tensor with 155,582,464 matching elements and an empty differences table](screenshots/tensor-scope07.jpg)
+
 ## Run
 
 Download `TensorScope-win-x64.exe` from [GitHub Releases](https://github.com/glzbcrt/tensor-scope/releases) and launch it on 64-bit Windows. This single-file build includes the .NET runtime; no separate installation is required. Native runtime libraries are extracted to a temporary directory on first launch.
@@ -88,6 +97,7 @@ dotnet run --project src\TensorScope -- --demo
 - **View JSON:** the complete embedded JSON header, including tensor descriptors and `__metadata__`. This is the actual safetensors header, not a separate JSON sidecar. Copy it or save it as a `.json` file.
 - **Stats:** the button immediately before **View JSON** opens a flat table of all tensors, with their full names, shapes, element counts, datatypes, and exact byte sizes. Click any column header to toggle ascending/descending order. Counts and byte sizes sort numerically; shapes compare dimensions numerically, with scalars first in ascending order. Explorer filtering does not restrict this table, and an open statistics window remains a snapshot of its original model.
 - **Total values:** the status bar sums the element counts of every tensor in the file, independent of selection or search. Ten tensors with 20 values each show **200 values**. Scalars count as one value; empty tensors count as zero.
+- **Compare:** open **Compare** and select two tensors from the current model (the inspected tensor is selected on the left). Datatype and shape are checked first; either mismatch is reported without comparing elements. Otherwise, all elements are compared using exact numeric equality, without tolerance: signed zeros match, and NaNs match NaNs. The result reports the total differing element count and lists the first 100 differences with row-major coordinates and both values. Matching empty tensors are equal. Unknown and packed four-bit datatypes report that numeric comparison is unsupported. Comparison uses bounded-memory chunks, keeps the window responsive, and supports cancellation.
 - **NumPy export:** right-click a tensor in the explorer and choose **Export numbers as NumPy (.npy)...**. The entire tensor is exported, not just the visible page, preserving its shape and row-major order. Standard NumPy boolean, integer, and floating-point datatypes retain their original bytes; bfloat16 and float8 are converted to float32 without losing numeric precision. Unknown and packed four-bit datatypes cannot be exported.
 
 Shortcuts: **Ctrl+O** opens a file, **Ctrl+F** focuses tensor search, and **Ctrl+J** opens the JSON inspector.

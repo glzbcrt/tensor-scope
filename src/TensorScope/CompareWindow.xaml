@@ -1,0 +1,70 @@
+<Window x:Class="TensorScope.CompareWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Compare tensors - Tensor Scope" Width="1040" Height="720" MinWidth="760" MinHeight="540"
+        Style="{StaticResource {x:Type Window}}" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <SolidColorBrush x:Key="ComparisonSuccessBrush" Color="#176B35"/>
+        <SolidColorBrush x:Key="ComparisonSuccessBackgroundBrush" Color="#EAF7EE"/>
+        <SolidColorBrush x:Key="ComparisonSuccessBorderBrush" Color="#A3D9B3"/>
+    </Window.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Compare tensors" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16"/>
+        <Border x:Name="ResultPanel" Grid.Row="1" Padding="20,16" Margin="0,0,0,20" CornerRadius="9"
+                Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <StackPanel>
+                <TextBlock x:Name="ResultText" Text="Ready to compare" FontSize="28" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" AutomationProperties.Name="Comparison result"/>
+                <TextBlock x:Name="ResultDetails" Text="Select two tensors and click Compare." FontSize="13"
+                           Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <ProgressBar x:Name="ComparisonProgress" Height="6" Minimum="0" Maximum="1" Margin="0,12,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+        </Border>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Left tensor" Margin="0,0,0,6"/>
+                <ComboBox x:Name="LeftTensor" DisplayMemberPath="Name" IsTextSearchEnabled="True"
+                          SelectionChanged="Tensor_SelectionChanged" AutomationProperties.Name="Left tensor"/>
+                <TextBlock x:Name="LeftDetails" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource MutedBrush}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Right tensor" Margin="0,0,0,6"/>
+                <ComboBox x:Name="RightTensor" DisplayMemberPath="Name" IsTextSearchEnabled="True"
+                          SelectionChanged="Tensor_SelectionChanged" AutomationProperties.Name="Right tensor"/>
+                <TextBlock x:Name="RightDetails" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource MutedBrush}"/>
+            </StackPanel>
+        </Grid>
+        <TextBlock Grid.Row="3" Margin="0,16,0,12" TextWrapping="Wrap" Foreground="{DynamicResource SubtleBrush}"
+                   Text="Exact numeric equality, without tolerance. +0 and -0 match; NaNs match NaNs. Datatype and shape must match before elements are compared."/>
+        <DataGrid x:Name="DifferencesGrid" Grid.Row="4" ClipboardCopyMode="IncludeHeader" AutomationProperties.Name="Tensor differences">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Flat index" Binding="{Binding Index, StringFormat=N0}" Width="130"/>
+                <DataGridTextColumn Header="Coordinates" Binding="{Binding Coordinates}" Width="*" MinWidth="140"/>
+                <DataGridTextColumn Header="Left value" Binding="{Binding LeftValue}" Width="*" MinWidth="160"/>
+                <DataGridTextColumn Header="Right value" Binding="{Binding RightValue}" Width="*" MinWidth="160"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <DockPanel Grid.Row="5" Margin="0,16,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="CompareButton" Content="Compare" Click="Compare_Click" Margin="0,0,10,0"/>
+                <Button x:Name="CancelButton" Content="Cancel" Click="Cancel_Click" Margin="0,0,10,0" Visibility="Collapsed"/>
+                <Button Content="Close" Click="Close_Click" Padding="22,8"/>
+            </StackPanel>
+            <TextBlock Text="All elements are checked. The first 100 differences are listed. Ctrl+C copies cells."
+                       Foreground="{DynamicResource SubtleBrush}" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+        </DockPanel>
+    </Grid>
+</Window>

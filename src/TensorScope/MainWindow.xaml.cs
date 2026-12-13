@@ -94,6 +94,7 @@ public partial class MainWindow : Window
             SearchBox.Text = "";
             JsonButton.IsEnabled = true;
             StatsButton.IsEnabled = true;
+            CompareButton.IsEnabled = file.Tensors.Count >= 2;
             FileNameText.Text = Path.GetFileName(file.Path);
             FileNameText.ToolTip = file.Path;
             TensorCount.Text = file.Tensors.Count.ToString("N0");
@@ -589,6 +590,12 @@ public partial class MainWindow : Window
         if (MatrixWidth - columnStart > ColumnsPerPage)
             columnStart += ColumnsPerPage;
         RenderPage();
+    }
+
+    private void Compare_Click(object sender, RoutedEventArgs e)
+    {
+        if (loading || exporting || file is null || file.Tensors.Count < 2) return;
+        new CompareWindow(file, selectedTensor) { Owner = this }.ShowDialog();
     }
 
     private void Json_Click(object sender, RoutedEventArgs e)

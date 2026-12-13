@@ -39,6 +39,7 @@ internal static class UiChecks
             var brandLogo = (BitmapImage)Find<Image>("BrandLogo").Source;
             True(brandLogo.UriSource.OriginalString.EndsWith("/Assets/logo.png", StringComparison.OrdinalIgnoreCase));
             True(!Find<Button>("StatsButton").IsEnabled, "Statistics require a loaded model.");
+            True(!Find<Button>("CompareButton").IsEnabled, "Comparison requires two tensors.");
             var toolbar = (Panel)Find<Button>("StatsButton").Parent;
             Equal(toolbar.Children.IndexOf(Find<Button>("JsonButton")) - 1, toolbar.Children.IndexOf(Find<Button>("StatsButton")));
             var tree = Find<TreeView>("TensorTree");
@@ -50,6 +51,7 @@ internal static class UiChecks
             True(Find<TextBlock>("StatusText").Text.Contains($"{47_856:N0} values"), "The status bar must sum values across the entire model.");
             PumpUntil(() => true);
             VerifyLogoAndTree(window, tree);
+            VerifyComparison(window, app);
             var values = Find<DataGrid>("ValuesGrid");
             var tabs = Find<TabControl>("ViewTabs");
             IEnumerable<AutomationPeer> AccessibleDescendants(AutomationPeer peer)
@@ -338,6 +340,105 @@ internal static class UiChecks
         }
     }
 
+    private static void VerifyComparison(MainWindow owner, App app)
+    {
+        True(((Button)owner.FindName("CompareButton")).IsEnabled);
+        var state = owner.WindowState;
+        var width = owner.Width;
+        owner.WindowState = WindowState.Normal;
+        owner.Width = owner.MinWidth;
+        owner.UpdateLayout();
+        var logo = (Image)owner.FindName("BrandLogo");
+        var demo = (Button)owner.FindName("DemoButton");
+        True(logo.TransformToAncestor(owner).TransformBounds(new Rect(logo.RenderSize)).Right
+            <= demo.TransformToAncestor(owner).Transform(new Point()).X, "The added Compare button must not crowd the logo at minimum width.");
+        owner.Width = width;
+        owner.WindowState = state;
+        owner.UpdateLayout();
+        Exception? failure = null;
+        owner.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            var dialog = app.Windows.OfType<CompareWindow>().Single();
+            try
+            {
+                True(!IsWindowEnabled(new WindowInteropHelper(owner).Handle), "The model must stay open while its comparison dialog is active.");
+                Equal("model.embed_tokens.weight", ((TensorInfo)((ComboBox)dialog.FindName("LeftTensor")).SelectedItem).Name);
+            }
+            catch (Exception exception) { failure = exception; }
+            finally { dialog.Close(); }
+        }), DispatcherPriority.ApplicationIdle);
+        ((Button)owner.FindName("CompareButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        if (failure is not null) throw failure;
+
+        using var source = ComparisonChecks.Pair("U8", [2, 2], [1, 2, 3, 4], "U8", [2, 2], [1, 9, 3, 8]);
+        var window = new CompareWindow(source) { Owner = owner };
+        try
+        {
+            window.Show();
+            PumpUntil(() => window.IsLoaded);
+            var left = (ComboBox)window.FindName("LeftTensor");
+            var right = (ComboBox)window.FindName("RightTensor");
+            var compare = (Button)window.FindName("CompareButton");
+            var result = (TextBlock)window.FindName("ResultText");
+            var details = (TextBlock)window.FindName("ResultDetails");
+            var panel = (Border)window.FindName("ResultPanel");
+            var grid = (DataGrid)window.FindName("DifferencesGrid");
+            void Compare()
+            {
+                compare.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                True(!left.IsEnabled && !right.IsEnabled, "Selection must not change during comparison.");
+                PumpUntil(() => compare.IsEnabled);
+            }
+            Compare();
+            Equal("Tensors are different", result.Text);
+            True(details.Text.Contains("2 of 4 elements differ"));
+            Equal(((SolidColorBrush)window.FindResource("ErrorTextBrush")).Color, ((SolidColorBrush)result.Foreground).Color);
+            Equal(((SolidColorBrush)window.FindResource("ErrorBrush")).Color, ((SolidColorBrush)panel.Background).Color);
+            True(result.FontSize >= 24, "The comparison result must be a prominent headline.");
+            window.Width = window.MinWidth;
+            window.Height = window.MinHeight;
+            window.UpdateLayout();
+            True(panel.TransformToAncestor(window).TransformBounds(new Rect(panel.RenderSize)).Bottom
+                <= left.TransformToAncestor(window).Transform(new Point()).Y, "The result must appear above tensor selection.");
+            True(grid.ActualHeight > 60, "The prominent result must leave space for differences at minimum window size.");
+            Equal(2, grid.Items.Count);
+            Equal(new TensorDifference(1, "[0, 1]", "2", "9"), (TensorDifference)grid.Items[0]);
+            right.SelectedItem = left.SelectedItem;
+            Equal(0, grid.Items.Count);
+            Equal("Ready to compare", result.Text);
+            Equal(((SolidColorBrush)window.FindResource("TextBrush")).Color, ((SolidColorBrush)result.Foreground).Color);
+            Compare();
+            Equal("Tensors are equal", result.Text);
+            True(details.Text.Contains("All 4 elements match"));
+            Equal(((SolidColorBrush)window.FindResource("ComparisonSuccessBrush")).Color, ((SolidColorBrush)result.Foreground).Color);
+            Equal(((SolidColorBrush)window.FindResource("ComparisonSuccessBackgroundBrush")).Color, ((SolidColorBrush)panel.Background).Color);
+            compare.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            ((Button)window.FindName("CancelButton")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            PumpUntil(() => compare.IsEnabled);
+            True(result.Text.Contains("cancelled"));
+            compare.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            window.Close();
+            PumpUntil(() => !window.IsVisible);
+        }
+        finally { if (window.IsVisible) window.Close(); }
+
+        using var mismatch = ComparisonChecks.Pair("U8", [2], [1, 2], "I8", [1, 2], [1, 2]);
+        var mismatchWindow = new CompareWindow(mismatch) { Owner = owner };
+        try
+        {
+            mismatchWindow.Show();
+            var compare = (Button)mismatchWindow.FindName("CompareButton");
+            compare.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            PumpUntil(() => compare.IsEnabled);
+            var headline = (TextBlock)mismatchWindow.FindName("ResultText");
+            Equal("Tensors are different", headline.Text);
+            Equal(((SolidColorBrush)mismatchWindow.FindResource("ErrorTextBrush")).Color, ((SolidColorBrush)headline.Foreground).Color);
+            var text = ((TextBlock)mismatchWindow.FindName("ResultDetails")).Text;
+            True(text.Contains("Datatype: different") && text.Contains("Shape: different") && text.Contains("Elements were not compared"));
+        }
+        finally { mismatchWindow.Close(); }
+    }
+
     private static void VerifyStatistics(StatsWindow window, IReadOnlyList<TensorInfo> expected, string? screenshot)
     {
         window.UpdateLayout();
@@ -437,6 +538,10 @@ internal static class UiChecks
 
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr window, int message, IntPtr parameter, IntPtr data);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowEnabled(IntPtr window);
 
     private static void VerifyTaskbarIcon(Window window)
     {
